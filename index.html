@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRF Synthesizer (Nelson Mandela Demo)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .btn {
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 p-4 md:p-8">
+
+    <div id="app" class="w-full max-w-7xl mx-auto">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold">PRF Synthesizer (Nelson Mandela Demo)</h1>
+            <p class="text-gray-600 mt-2">This is a pre-populated example to demonstrate the potential of the PRF analysis.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 space-y-6">
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4">About This Demo</h2>
+                    <p class="text-gray-700 mb-4">The text in these boxes has been pre-filled with reflections from the perspective of Nelson Mandela, based on his writings and life.</p>
+                    <p class="text-gray-700">Read through the reflections, and then use the button below to load this data into the main Synthesizer app for analysis.</p>
+                    <!-- NEW: Load to Synthesizer Button -->
+                    <button id="load-demo-btn" class="btn btn-primary w-full mt-4 py-3 rounded-lg font-semibold">Load this Demo into Synthesizer</button>
+                </div>
+                 <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4">Your Task</h2>
+                    <p class="text-gray-700">After loading the data, open the main PRF Synthesizer. You can then use the "Guided Synthesis" feature to have a conversation with the AI tutor about this example, providing a model for your own analysis.</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4">Review of Pre-populated Data</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 h-[400px] overflow-y-auto p-2 bg-gray-50 rounded-lg">
+                        <textarea id="beliefs-display" class="w-full h-full p-2 border rounded-md bg-white" readonly></textarea>
+                        <textarea id="rules-display" class="w-full h-full p-2 border rounded-md bg-white" readonly></textarea>
+                        <textarea id="ontology-display" class="w-full h-full p-2 border rounded-md bg-white" readonly></textarea>
+                        <textarea id="authenticity-display" class="w-full h-full p-2 border rounded-md bg-white" readonly></textarea>
+                        <textarea id="assembly_history-display" class="w-full h-full p-2 border rounded-md bg-white" readonly></textarea>
+                        <textarea id="future_pull-display" class="w-full h-full p-2 border rounded-md bg-white" readonly></textarea>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4">Sample Synthesis</h2>
+                    <textarea id="synthesis-input" class="w-full h-80 p-3 border border-gray-300 rounded-lg" readonly></textarea>
+                    
+                    <div class="mt-6">
+                        <h3 class="font-semibold mb-2 text-indigo-700 text-xl">Sample AI Analysis & Feedback</h3>
+                        <div id="ai-analysis-display" class="w-full min-h-[100px] p-3 bg-gray-50 border rounded-lg whitespace-pre-wrap"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const displays = {
+                beliefs: document.getElementById('beliefs-display'),
+                rules: document.getElementById('rules-display'),
+                ontology: document.getElementById('ontology-display'),
+                authenticity: document.getElementById('authenticity-display'),
+                assembly_history: document.getElementById('assembly_history-display'),
+                future_pull: document.getElementById('future_pull-display'),
+                synthesis: document.getElementById('synthesis-input'),
+                ai: document.getElementById('ai-analysis-display'),
+            };
+
+            const demoData = {
+                beliefs: `My core belief is in the unbreakable spirit of a people determined to be free. This belief was forged in the harshest conditions but was reinforced by the knowledge that our cause was just. I also came to believe that our oppressors were themselves victims of an inhuman system. To achieve a lasting peace, we had to believe in their capacity to change, even when all evidence pointed to the contrary. This belief in a shared, redeemable humanity became the only foundation upon which a new nation could be built.`,
+                rules: `A primary rule I created for myself was to find the good in even my greatest enemies. In prison, I learned that if I hated my captors, they would have truly imprisoned my soul. My freedom began the moment I decided not to be a victim of bitterness. This rule—to seek understanding over judgment—became my primary tool for survival and, later, for negotiation. Another core rule is that the process of reconciliation is as important as the outcome. We cannot build a democratic future using the tools of oppression.`,
+                ontology: `I came to understand that the most 'real' things in our struggle were not just people and laws, but also symbols, memories, and fears. The 'real' battle was not just for political power, but for the narrative of our country. Is South Africa a story of racial domination, or is it a story of a shared future? The most real things we were building were trust and a new national identity. Personal identity is not fixed; it is forged in the crucible of struggle. We are not defined by our past mistakes, but by our capacity to learn and grow.`,
+                authenticity: `For many years, the world saw me as a symbol. But on the inside, I was a man who missed his family and felt fear and doubt. To be a leader, I had to project an image of unwavering strength. I learned that true authenticity is not about having no fear; it is about acting in service of your values despite your fear. During negotiations, the 'mask' I had to wear was one of absolute patience. This was a necessary performance to be true to my deepest, most authentic self—the man committed to a free South Africa.`,
+                assembly_history: `My assembly history is one of transformation. I was born in a small village, raised on the stories of my elders, and educated to be a lawyer. My early life was a progression into the heart of the anti-apartheid struggle, moving from non-violent protest to armed resistance when all other doors were closed. But the most formative experience was the 27 years in prison. It was there that the impatient young man died and a patient leader was born. Prison was my university, where I learned the discipline, empathy, and long-term perspective necessary to lead a nation out of division.`,
+                future_pull: `My 'future pull' was always the vision of a democratic and free South Africa, a 'Rainbow Nation' at peace with itself and the world. This was not a vague hope, but a concrete goal that guided every decision, every sacrifice, every negotiation. Even in the darkest days, this vision of a reconciled future created a present constraint on my actions, preventing me from succumbing to the temptations of bitterness or revenge. I knew we had to build a country for all its children, not just for some.`,
+                synthesis: `My framework is built on a core belief in our shared and redeemable humanity. This is not a naive hope, but a strategic necessity for building a lasting peace. This core belief directly informs my primary rule: to engage with my opponents not as monsters to be defeated, but as partners in building a new reality.\n\nThis approach recognizes that the most 'real' things we are dealing with are not just political structures, but the deep-seated fears and historical narratives that hold those structures in place. My own identity was forged through this struggle. The 'mask' of the unwavering leader was a tool I had to use to serve my most authentic commitment—the creation of a democratic and free South Africa for all. The tension between my internal feelings and my external role was real, but it was resolved by a higher purpose. The ultimate synthesis of my framework is this: true leadership requires one to be both a pragmatist and a visionary, to hold an unshakable belief in human dignity while navigating the messy, imperfect reality of human affairs.`,
+                ai: `Thank you for these incredibly thoughtful and detailed reflections. Your framework demonstrates a profound level of self-awareness and integrity.\n\n**Key Themes:**\n1.  **Strategic Idealism:** A powerful theme is your belief in the "redeemable humanity" of all people, including your opponents. You frame this not as a passive hope, but as a core strategic principle for achieving political and social change.\n2.  **The Inner Struggle of Leadership:** You consistently acknowledge the tension between your internal feelings (fear, frustration, doubt) and the external role you must play. Your authenticity is not about expressing every feeling, but about aligning your actions with your deepest, most authentic purpose.\n3.  **Transformation through Struggle:** You see identity not as a static thing, but as something that is forged and refined through hardship. Your time in prison was not just a period of suffering, but a crucible that transformed you into a more effective leader.\n\n**Potential Tensions:**\n- Your framework holds two powerful ideas in a delicate balance: the unwavering commitment to justice and the pragmatic need for reconciliation with former oppressors. How do you navigate the moments when the demand for justice for past crimes seems to conflict directly with the need for a peaceful, unified future?\n\n**A Question for Deeper Synthesis:**\n- You speak of building a new "national identity." Given that your own identity was forged through struggle, what shared struggles or challenges must all South Africans now face together to forge a new, unified identity that transcends the divisions of the past?`
+            };
+
+            // Populate the display boxes on page load
+            Object.keys(displays).forEach(key => {
+                if (demoData[key]) {
+                    displays[key].value = demoData[key];
+                    displays[key].textContent = demoData[key];
+                }
+            });
+
+            // --- NEW: Functionality for the "Load to Synthesizer" button ---
+            const loadDemoBtn = document.getElementById('load-demo-btn');
+            const DATA_KEYS = {
+                beliefs: 'prf_beliefs_data',
+                rules: 'prf_rules_data',
+                ontology: 'prf_ontology_data',
+                authenticity: 'prf_authenticity_data',
+                assembly_history: 'prf_assembly_history_data',
+                future_pull: 'prf_future_pull_data'
+            };
+
+            function showMessage(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.textContent = message;
+                let bgColor = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+                toast.className = `fixed top-5 left-1/2 -translate-x-1/2 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg transition-opacity duration-300`;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.style.opacity = '0', 2700);
+                setTimeout(() => toast.remove(), 3000);
+            }
+
+            loadDemoBtn.addEventListener('click', () => {
+                try {
+                    Object.keys(DATA_KEYS).forEach(key => {
+                        localStorage.setItem(DATA_KEYS[key], demoData[key]);
+                    });
+                    showMessage('Demo data has been successfully saved to your browser. You can now load it in the main PRF Synthesizer app.');
+                } catch (e) {
+                    console.error("Error saving to localStorage:", e);
+                    showMessage('Could not save demo data. Your browser may be in private mode or have storage disabled.', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
